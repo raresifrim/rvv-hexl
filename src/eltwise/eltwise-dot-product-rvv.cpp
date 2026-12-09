@@ -10,7 +10,7 @@
 //     addend inside the Barrett step), so every sum stays in [0, q);
 //   multiply by the post strip when given (adding the old result in the same
 //     step when accumulating), one store per result.
-// RVVF64 does the same with the Harvey product, the addend folded into the
+// RVVF64 does the same with the FP64 product (util/fp64-mod.hpp), the addend folded into the
 // quotient estimate (sums as doubles in (-q, q)), converting back once per
 // result. Next step: lazy sums across the terms (bounds in the internal header).
 

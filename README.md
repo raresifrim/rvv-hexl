@@ -342,7 +342,7 @@ prebuilt route, with `INTEL_HEXL_HINT_DIR` pointing at the rvv-hexl install.
   (TFHE, bfv_openfhe, bfv_seal and ckks_seal shapes), `BM_Lanes_DotProduct`,
   `BM_Lanes_DotProductF64`.
 * FP64 paths (on by default): for 2^30 <= q < 2^50 the modular multiply can run on the FP64
-  FMA (Harvey's double-precision method), which the K3 retires at 4 elements per cycle against 1
+  FMA (the double-precision method of van der Hoeven, Lecerf and Quintin), which the K3 retires at 4 elements per cycle against 1
   for the e64 integer multiply (`results/ntt-width-2026-10-20`). `src/util/fp64-mod.hpp` has the
   method and the shared condition (`ModMulFp64Applicable`); the NTT (`src/ntt/ntt-rvv-fp64.hpp`:
   `NttFp64Applicable`, `UseNttFp64`, double twiddle tables) and `EltwiseMultMod` / `FMAMod` /

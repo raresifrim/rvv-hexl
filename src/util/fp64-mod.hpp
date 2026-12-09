@@ -6,9 +6,10 @@
 // On the K3 vfmul / vfmacc f64 retire 4 elements per cycle on both clusters,
 // vmul / vmulhu e64 1 (rvv-hexl/results/ntt-width-2026-10-20).
 //
-// Modular multiply with doubles (Harvey, "Faster arithmetic for
-// number-theoretic transforms", J. Symb. Comput. 2014), a, b exact doubles,
-// qd = q, qi = 1/q:
+// Modular multiply with doubles (van der Hoeven, Lecerf, Quintin, "Modular
+// SIMD arithmetic in Mathemagix", ACM Trans. Math. Softw. 43(1), 2016,
+// Section 3.3: modular products via FMA), a, b exact doubles, qd = q,
+// qi = 1/q:
 //   h = a * b                  the rounded product (vfmul)
 //   l = fma(a, b, -h)          its exact rounding error: h + l = a * b (vfmsub)
 //   t = round(h * qi)          quotient estimate (vfmul + vfcvt, or the
