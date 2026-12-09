@@ -13,8 +13,9 @@ library itself, like Intel HEXL does.
 theory, the native kernels and the RVV kernels for all seven eltwise operations and the NTT
 (forward and inverse, 64- and 32-bit lanes). The RVV NTT kernels are a first version whose
 small-span stages (span below the vector length) still run underfilled; two strategies for them,
-fused slides and a transposed layout, are selectable in `src/util/rvv-config.hpp` (layouts and
-contract in `src/ntt/ntt-rvv-small-span.hpp`).
+fused slides and a transposed layout, are selectable per kernel family at build time
+(`make NTT_SMALL_SPAN_64=... NTT_SMALL_SPAN_32=... NTT_SMALL_SPAN_F64=...`, defaults and
+measurements in `src/util/rvv-config.hpp`, layouts and contract in `src/ntt/ntt-rvv-small-span.hpp`).
 
 ```
 OpenFHE (NATIVE_SIZE 64|32) ── openfhe-hexl HAL ──┐

@@ -142,8 +142,24 @@ PIC      := $(if $(BAREMETAL),,-fPIC)
 # RVV32 NTT 0.89x), A100 scalar 1.00x; .text +41%. To try it:
 #   make ALIGN_FLAGS="-falign-functions=64 -falign-loops=64"
 ALIGN_FLAGS ?=
+
+# Small-span NTT strategy of each kernel family (src/util/rvv-config.hpp, where the
+# measurements are): PerBlock, FusedSlides, Transposed16, Transposed8, Transposed8x2 or
+# Transposed4x4. Empty keeps the library default, the best overall over both K3 clusters
+# (64: Transposed16, 32 and F64: FusedSlides). Best per cluster (blindloop, 2026-10-30):
+#   X100 (VLEN 256)   make NTT_SMALL_SPAN_32=Transposed16 NTT_SMALL_SPAN_F64=Transposed16
+#   A100 (VLEN 1024)  make NTT_SMALL_SPAN_64=FusedSlides
+# The selection is part of the compiler flags, so changing it rebuilds every object.
+NTT_SMALL_SPAN_64  ?=
+NTT_SMALL_SPAN_32  ?=
+NTT_SMALL_SPAN_F64 ?=
+NTT_FLAGS := $(if $(NTT_SMALL_SPAN_64),-DHEXL_RVV_NTT_SMALL_SPAN_64=$(NTT_SMALL_SPAN_64)) \
+             $(if $(NTT_SMALL_SPAN_32),-DHEXL_RVV_NTT_SMALL_SPAN_32=$(NTT_SMALL_SPAN_32)) \
+             $(if $(NTT_SMALL_SPAN_F64),-DHEXL_RVV_NTT_SMALL_SPAN_F64=$(NTT_SMALL_SPAN_F64))
+NTT_FLAGS := $(strip $(NTT_FLAGS))
+
 CXXFLAGS ?=
-CXXFLAGS += $(CXXSTD) $(OPT_FLAGS) $(ISA_FLAGS) $(ALIGN_FLAGS) $(WARN) $(PIC) -MMD -MP
+CXXFLAGS += $(CXXSTD) $(OPT_FLAGS) $(ISA_FLAGS) $(ALIGN_FLAGS) $(NTT_FLAGS) $(WARN) $(PIC) -MMD -MP
 LDFLAGS  ?=
 LDLIBS   ?=
 ifeq ($(BAREMETAL),)

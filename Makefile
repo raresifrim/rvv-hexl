@@ -286,6 +286,7 @@ info:
 	@echo "target          : $(TARGET_TRIPLE) ($(TARGET_ARCH), $(CPU_WORD_BITS)-bit)$(if $(BAREMETAL), [bare metal])"
 	@echo "CXX             : $(CXX)  ($(shell $(CXX) --version 2>/dev/null | head -1))"
 	@echo "ISA / BUILD     : $(ISA) / $(BUILD)   -> $(ISA_FLAGS) $(OPT_FLAGS)"
+	@echo "NTT small span  : 64 $(or $(NTT_SMALL_SPAN_64),Transposed16 (default))   32 $(or $(NTT_SMALL_SPAN_32),FusedSlides (default))   F64 $(or $(NTT_SMALL_SPAN_F64),FusedSlides (default))"
 ifeq ($(TARGET_ARCH),riscv64)
 	@echo "RISC-V check    : requested $(ISA_REQUEST), $(RV_DETECT_MODE) build -> $(RVV_DETECT_ISA)$(if $(RVV_DETECT_NOTE), (fallback: $(RVV_DETECT_NOTE)))"
 	@echo "  rvv march     : $(if $(RVV_DETECT_MARCH),$(RVV_DETECT_MARCH),-)"

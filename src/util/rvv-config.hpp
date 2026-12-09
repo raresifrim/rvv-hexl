@@ -196,9 +196,18 @@ using DotProductF64 = vfloat64m4_t;  // EltwiseDotProductMod's FP64 kernel (meas
 // (each at its best lane type, below). Per cluster the order can differ: on the
 // X100 alone Transposed16 is best for RVV32 too (2.96x vs FusedSlides 2.49x), on
 // the A100 FusedSlides is best for both (RVV32 6.90x). The library stays
-// board-agnostic: change these two lines to pick another strategy.
-using NttSmallSpan64 = ntt::Transposed16;
-using NttSmallSpan32 = ntt::FusedSlides;
+// board-agnostic: the defaults below are the best overall. A build for one core
+// picks another strategy without editing this file,
+//   make NTT_SMALL_SPAN_64=FusedSlides NTT_SMALL_SPAN_32=Transposed16
+// (mk/config.mk; any strategy of rvv::ntt above, `make info` prints the selection).
+#ifndef HEXL_RVV_NTT_SMALL_SPAN_64
+#define HEXL_RVV_NTT_SMALL_SPAN_64 Transposed16
+#endif
+#ifndef HEXL_RVV_NTT_SMALL_SPAN_32
+#define HEXL_RVV_NTT_SMALL_SPAN_32 FusedSlides
+#endif
+using NttSmallSpan64 = ntt::HEXL_RVV_NTT_SMALL_SPAN_64;
+using NttSmallSpan32 = ntt::HEXL_RVV_NTT_SMALL_SPAN_32;
 
 // The NTT kernel lane types that measured best with each strategy (same sweep):
 // changing a strategy above picks its lanes here. Ntt32U64 is RVV32 on uint64_t
@@ -271,10 +280,14 @@ using Ntt32U64 = NttBestLanes<NttSmallSpan32>::Ntt32U64;  // RVV32 NTT on uint64
 //   Transposed8x2 0.79 / 1.13 / 0.95  1.02 / 1.11 / 1.06  1.13 / 0.95 / 1.04  0.79 / 0.55 / 0.66
 //   Transposed4x4 0.74 / 0.95 / 0.84  0.89 / 0.87 / 0.88  0.86 / 0.68 / 0.76  0.55 / 0.33 / 0.43
 // Both directions: FusedSlides m4 0.98 / 1.66 / 1.28 (the default, best on the
-// A100), Transposed16 m4 1.12 / 1.11 / 1.12 (best on the X100).
+// A100), Transposed16 m4 1.12 / 1.11 / 1.12 (best on the X100;
+// make NTT_SMALL_SPAN_F64=Transposed16).
 inline constexpr bool kNttFp64 = true;
 using NttF64 = vfloat64m4_t;
-using NttSmallSpanF64 = ntt::FusedSlides;
+#ifndef HEXL_RVV_NTT_SMALL_SPAN_F64
+#define HEXL_RVV_NTT_SMALL_SPAN_F64 FusedSlides
+#endif
+using NttSmallSpanF64 = ntt::HEXL_RVV_NTT_SMALL_SPAN_F64;
 
 }  // namespace cfg
 
